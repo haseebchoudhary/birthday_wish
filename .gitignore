@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Agent skills (installed locally with `npx skills add`, not part of the site)
+.agents/
+.claude/skills/
+skills-lock.json
+.taste-skill/
+
+# Deploy tooling
+.vercel
