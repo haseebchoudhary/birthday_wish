@@ -1,2 +1,2 @@
-Optional: put one song here as an .mp3 file.
-The music button appears on the site only when a song is here, and it plays only when she taps it.
+Her song lives here (our-song.m4a). Replace it with any .mp3 or .m4a to change the music.
+It plays only when she taps the music button.

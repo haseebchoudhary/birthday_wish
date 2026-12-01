@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 
-// Optional background song: put an mp3 in src/assets/music/ and the button appears on the next build.
+// Background song: put an .mp3 or .m4a in src/assets/music/ and the button appears on the next build.
 // It never autoplays: the song only starts when she taps the button.
-const songs = import.meta.glob('../assets/music/*.mp3', { eager: true, query: '?url', import: 'default' })
+const songs = import.meta.glob('../assets/music/*.{mp3,m4a}', { eager: true, query: '?url', import: 'default' })
 const SRC = Object.values(songs)[0]
 
 export default function MusicToggle() {
