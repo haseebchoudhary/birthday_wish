@@ -1,35 +1,15 @@
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { SONG, isMusicPlaying, onMusicChange, pauseMusic, playMusic } from '../music.js'
 
-// Background song: put an .mp3 or .m4a in src/assets/music/ and the button appears on the next build.
-// It never autoplays: the song only starts when she taps the button.
-const songs = import.meta.glob('../assets/music/*.{mp3,m4a}', { eager: true, query: '?url', import: 'default' })
-const SRC = Object.values(songs)[0]
-
+// The song starts when she opens the surprise; this button lets her pause or resume it.
 export default function MusicToggle() {
-  const audio = useRef(null)
-  const [available, setAvailable] = useState(Boolean(SRC))
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(isMusicPlaying)
 
-  if (!available) return null
+  useEffect(() => onMusicChange(setPlaying), [])
 
-  const toggle = async () => {
-    if (!audio.current) {
-      audio.current = new Audio(SRC)
-      audio.current.loop = true
-      audio.current.volume = 0.6
-    }
-    if (playing) {
-      audio.current.pause()
-      setPlaying(false)
-      return
-    }
-    try {
-      await audio.current.play()
-      setPlaying(true)
-    } catch {
-      setAvailable(false)
-    }
-  }
+  if (!SONG) return null
+
+  const toggle = () => (playing ? pauseMusic() : playMusic())
 
   return (
     <button

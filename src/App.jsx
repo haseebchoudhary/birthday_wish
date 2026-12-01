@@ -5,6 +5,7 @@ import MusicToggle from './components/MusicToggle.jsx'
 import Film from './components/Film.jsx'
 import { Welcome, Celebration, Letter, Gallery, Finale } from './components/Sections.jsx'
 import { useReducedMotion } from './hooks.js'
+import { playMusic } from './music.js'
 
 export default function App() {
   const reduced = useReducedMotion()
@@ -51,6 +52,8 @@ export default function App() {
   }, [cssOpen])
 
   const open = () => {
+    // Her song starts with the surprise. It has to begin inside this tap for phones to allow it.
+    playMusic({ fadeIn: 2500 })
     const v = videoRef.current
     if (reduced || !v) return cssOpen()
     setFilm('playing')
