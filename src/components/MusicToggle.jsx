@@ -63,12 +63,16 @@ export default function MusicToggle() {
     return () => (window.cancelIdleCallback ?? clearTimeout)(id)
   }, [])
 
-  const playing = status === 'playing'
+
+  const hide = () => {
+    player.current?.pauseVideo?.()
+    wantPlay.current = false
+    setOpen(false)
+  }
 
   const toggle = () => {
-    if (playing) {
-      player.current?.pauseVideo()
-      setOpen(false)
+    if (open) {
+      hide()
       return
     }
     setOpen(true)
@@ -77,11 +81,6 @@ export default function MusicToggle() {
     else setStatus('loading')
   }
 
-  const hide = () => {
-    player.current?.pauseVideo?.()
-    wantPlay.current = false
-    setOpen(false)
-  }
 
   return (
     <>
@@ -98,12 +97,12 @@ export default function MusicToggle() {
         className="music"
         onClick={toggle}
         disabled={status === 'failed'}
-        aria-pressed={playing}
-        aria-label={playing ? 'Pause our song' : 'Play our song'}
+        aria-pressed={open}
+        aria-label={open ? 'Pause our song' : 'Play our song'}
         title={status === 'failed' ? 'The song could not load. Check the internet connection.' : undefined}
       >
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          {playing ? (
+          {open ? (
             <path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
           ) : (
             <path fill="currentColor" d="M9 18V6l10-2v12.2A3 3 0 1 1 17 13.5V7.2L11 8.4V18a3 3 0 1 1-2-2.8z" />
