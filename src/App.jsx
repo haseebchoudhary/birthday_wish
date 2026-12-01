@@ -3,7 +3,7 @@ import HeartsCanvas from './components/HeartsCanvas.jsx'
 import Confetti from './components/Confetti.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
 import Film from './components/Film.jsx'
-import { Welcome, Celebration, Letter, Finale } from './components/Sections.jsx'
+import { Welcome, Celebration, Letter, Gallery, Finale } from './components/Sections.jsx'
 import { useReducedMotion } from './hooks.js'
 
 export default function App() {
@@ -75,6 +75,7 @@ export default function App() {
           <>
             <Celebration headingRef={headingRef} />
             <Letter reduced={reduced} />
+            <Gallery reduced={reduced} />
             <Finale reduced={reduced} />
           </>
         )}

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { letter } from '../letter.js'
 import { useReveal } from '../hooks.js'
+import painting from '../assets/painting.webp'
 
 export function Welcome({ opening, onOpen }) {
   return (
@@ -195,6 +196,27 @@ export function Letter({ reduced }) {
           </p>
         ))}
       </article>
+    </section>
+  )
+}
+
+// The painting, hung on a gallery wall. The lights come up once it scrolls into view.
+export function Gallery({ reduced }) {
+  const ref = useRef(null)
+  useReveal(ref, '[data-gallery]', reduced)
+  return (
+    <section className="gallery" aria-label="A painting for you" ref={ref}>
+      <div className="gallery-light" aria-hidden="true" />
+      <figure className="frame" data-gallery>
+        <img
+          src={painting}
+          width="704"
+          height="1246"
+          loading="lazy"
+          decoding="async"
+          alt="A painting of a girl with long dark hair among red and pink roses, and a man in a black suit standing in a gallery, looking at it."
+        />
+      </figure>
     </section>
   )
 }

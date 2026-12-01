@@ -116,9 +116,9 @@ p {
 }
 .headline .name {
   font-family: var(--script);
-  font-size: clamp(4rem, 2.6rem + 9vw, 9rem);
+  font-size: clamp(3.1rem, 1.6rem + 7.5vw, 9rem);
   line-height: 1.3;
-  white-space: nowrap;
+  text-wrap: balance;
   padding-inline: 0.15em;
 }
 .foil {
@@ -597,6 +597,58 @@ p {
   color: var(--wine);
 }
 
+/* ---------- gallery: the painting on a wine-red wall ---------- */
+.gallery {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 5rem 1rem;
+  overflow: clip;
+  background:
+    linear-gradient(180deg, var(--paper), transparent 9%, transparent 91%, var(--paper)),
+    linear-gradient(180deg, #7a3540, #5e2731 70%, #4d1f28);
+}
+/* a warm spotlight from above that brightens when she arrives */
+.gallery-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 38%, rgba(255, 214, 190, 0.38), transparent 70%);
+  opacity: 0.25;
+  transition: opacity 2.4s ease 0.3s;
+  pointer-events: none;
+}
+.gallery:has(.frame.in) .gallery-light {
+  opacity: 1;
+}
+.frame {
+  position: relative;
+  margin: 0;
+  width: min(100%, calc(78svh * 704 / 1246), 460px);
+  padding: 10px;
+  background: linear-gradient(135deg, #e8c3a8, #a87760 45%, #e3bc9f 70%, #9c6a55);
+  border-radius: 3px;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.25) inset,
+    0 40px 70px -30px rgba(20, 5, 10, 0.75),
+    0 12px 24px -12px rgba(20, 5, 10, 0.6);
+  filter: brightness(0.55) saturate(0.85);
+  scale: 0.97;
+  transition:
+    filter 2.4s ease 0.3s,
+    scale 2.4s var(--ease-out) 0.3s;
+}
+.frame.in {
+  filter: none;
+  scale: 1;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+}
+
 /* ---------- finale ---------- */
 .finale {
   min-height: 100svh;
@@ -669,7 +721,7 @@ p {
 }
 
 .sign .name {
-  font-size: clamp(3.4rem, 2.4rem + 7vw, 7.5rem);
+  font-size: clamp(3rem, 1.8rem + 6.5vw, 7.5rem);
 }
 
 @keyframes beat {
@@ -719,6 +771,65 @@ p {
 .music[aria-pressed='true'] {
   color: var(--white);
   background: var(--rose);
+}
+/* the song's player: a small floating card, shown only while she listens */
+.player {
+  position: fixed;
+  right: 16px;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
+  z-index: 50;
+  width: min(300px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--rose-gold-hi);
+  border-radius: 16px;
+  background: rgba(255, 248, 243, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 40px -16px rgba(142, 63, 82, 0.55);
+  transform-origin: 100% 100%;
+  opacity: 0;
+  scale: 0.85;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    scale 0.3s var(--ease-out),
+    visibility 0s linear 0.3s;
+}
+.player--open {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease,
+    scale 0.3s var(--ease-out);
+}
+.player-screen {
+  height: 200px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #2a1218;
+}
+.player-screen > *,
+.player-screen iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.player-hide {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 10px;
+  font: italic 1rem var(--serif);
+  color: var(--wine);
+  background: transparent;
+  cursor: pointer;
+}
+.player-hide:hover {
+  background: var(--blush);
 }
 .music:disabled {
   opacity: 0.5;
