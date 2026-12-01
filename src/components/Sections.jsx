@@ -1,7 +1,35 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { letter } from '../letter.js'
 import { useReveal } from '../hooks.js'
 import painting from '../assets/painting.webp'
+
+// First screen: she chooses whether the story plays with her song.
+export function Gate({ onMusic, onQuiet }) {
+  return (
+    <section className="gate" aria-labelledby="gate-title">
+      <div className="gate-card">
+        <div className="gate-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28">
+            <path fill="currentColor" d="M9 18V6l10-2v12.2A3 3 0 1 1 17 13.5V7.2L11 8.4V18a3 3 0 1 1-2-2.8z" />
+          </svg>
+        </div>
+        <h1 id="gate-title" tabIndex={-1} className="headline gate-title">
+          <span className="line">A little surprise for</span>{' '}
+          <span className="name">
+            <span className="foil">Farzeen</span> 💖
+          </span>
+        </h1>
+        <p className="gate-text">It's sweeter with music. Turn your sound on?</p>
+        <button type="button" className="btn btn-block" onClick={onMusic}>
+          Start with music 🎵
+        </button>
+        <button type="button" className="btn-ghost btn-block" onClick={onQuiet}>
+          Start without sound
+        </button>
+      </div>
+    </section>
+  )
+}
 
 export function Welcome({ opening, onOpen }) {
   return (
@@ -19,7 +47,7 @@ export function Welcome({ opening, onOpen }) {
           <b>F</b>
         </div>
       </div>
-      <h1 id="welcome-title" className="headline">
+      <h1 id="welcome-title" tabIndex={-1} className="headline">
         <span className="line">Happy Birthday, My</span>{' '}
         <span className="name">
           <span className="foil">Farzeen!</span> 💖
@@ -73,17 +101,11 @@ function Balloon({ className, hi, base, id }) {
   )
 }
 
-function Cake() {
-  const [blown, setBlown] = useState(false)
-  const candles = [96, 112, 128, 144, 160]
+const CANDLES = [96, 112, 128, 144, 160]
+
+function Cake({ lit, blown }) {
   return (
-    <div className="cake-wrap">
-      <button
-        type="button"
-        className="cake-btn"
-        onClick={() => setBlown(true)}
-        aria-label={blown ? 'Birthday cake, candles blown out' : 'Birthday cake. Tap to blow out the candles'}
-      >
+    <div className="cake-wrap" role="img" aria-label={blown ? 'Birthday cake, candles blown out' : `Birthday cake with ${lit} of 5 candles lit`}>
         <svg className="cake" viewBox="0 0 256 250" aria-hidden="true">
           <defs>
             <linearGradient id="tier1" x1="0" x2="1">
@@ -121,17 +143,17 @@ function Cake() {
           {[52, 84, 116, 148, 180, 204].map((x) => (
             <circle key={x} cx={x} cy="204" r="3" fill="#FFF8F3" />
           ))}
-          {candles.map((x, i) => (
+          {CANDLES.map((x, i) => (
             <g key={x}>
               <rect x={x - 3} y="60" width="6" height="26" rx="2" fill={i % 2 ? '#F4B8C5' : '#FFF8F3'} stroke="#E8B4A6" strokeWidth=".8" />
-              {!blown && (
+              {!blown && i < lit && (
                 <g className="flame" style={{ animationDelay: `${i * 0.15}s` }}>
                   <ellipse cx={x} cy="50" rx="7" ry="11" fill="#FFE7B0" opacity=".45" />
                   <ellipse cx={x} cy="52" rx="4" ry="8" fill="#FFC46B" />
                   <ellipse cx={x} cy="54" rx="1.8" ry="4" fill="#FFF6DC" />
                 </g>
               )}
-              {blown && (
+              {blown && i < lit && (
                 <path
                   className="smoke"
                   style={{ animationDelay: `${i * 0.1}s` }}
@@ -144,15 +166,33 @@ function Cake() {
             </g>
           ))}
         </svg>
-      </button>
-      <p className="wish" role="status">
-        {blown ? 'Wish made 💫' : 'Tap the cake and make a wish'}
-      </p>
     </div>
   )
 }
 
-export function Celebration({ headingRef }) {
+export function Celebration({ onWish, onNext }) {
+  const [lit, setLit] = useState(0)
+  const [stage, setStage] = useState('unlit') // unlit | lighting | wish | done
+  const timer = useRef(null)
+  useEffect(() => () => clearInterval(timer.current), [])
+
+  const light = () => {
+    setStage('lighting')
+    timer.current = setInterval(() => {
+      setLit((n) => {
+        if (n + 1 >= CANDLES.length) {
+          clearInterval(timer.current)
+          setStage('wish')
+        }
+        return n + 1
+      })
+    }, 320)
+  }
+  const blow = () => {
+    setStage('done')
+    onWish()
+  }
+
   return (
     <section className="celebration" aria-labelledby="celebrate-title">
       <Garland />
@@ -163,19 +203,108 @@ export function Celebration({ headingRef }) {
       <span className="sparkle s2" aria-hidden="true" />
       <span className="sparkle s3" aria-hidden="true" />
       <div className="celebrate-inner">
-        <h2 id="celebrate-title" ref={headingRef} tabIndex={-1} className="headline celebrate-title">
+        <h2 id="celebrate-title" tabIndex={-1} className="headline celebrate-title">
           <span className="line">Happy Birthday,</span>{' '}
           <span className="name">
             <span className="foil">Meri Jaan!</span> 🎂
           </span>
         </h2>
-        <Cake />
+        <div className="cake-col">
+          <Cake lit={lit} blown={stage === 'done'} />
+          <p className="wish" role="status">
+            {stage === 'unlit' && 'First, light the candles 🕯️'}
+            {stage === 'lighting' && 'Lighting the candles…'}
+            {stage === 'wish' && 'Close your eyes and make a wish 💫'}
+            {stage === 'done' && 'Wish made 💫'}
+          </p>
+          {stage === 'unlit' && (
+            <button type="button" className="btn" onClick={light}>
+              Light the candles 🕯️
+            </button>
+          )}
+          {stage === 'wish' && (
+            <button type="button" className="btn" onClick={blow}>
+              Blow out the candles 🌬️
+            </button>
+          )}
+          {stage === 'done' && (
+            <button type="button" className="btn" onClick={onNext}>
+              Continue 🎈
+            </button>
+          )}
+        </div>
       </div>
     </section>
   )
 }
 
-export function Letter({ reduced }) {
+const POP_BALLOONS = [
+  { x: 18, y: 4, hi: '#F8C8D3', base: '#E08AA0', d: 0 },
+  { x: 52, y: 0, hi: '#F3CDBF', base: '#C98290', d: -1.6 },
+  { x: 84, y: 8, hi: '#FDE3E9', base: '#F0A9BA', d: -3.1 },
+  { x: 32, y: 44, hi: '#F8C8D3', base: '#D9738F', d: -0.8 },
+  { x: 70, y: 40, hi: '#F3CDBF', base: '#B76E79', d: -2.3 },
+  { x: 50, y: 56, hi: '#FDE3E9', base: '#E99AAD', d: -4 },
+]
+
+// Pop every balloon to carry on.
+export function Balloons({ reduced, onNext }) {
+  const [popped, setPopped] = useState([])
+  const left = POP_BALLOONS.length - popped.length
+  const pop = (i) => setPopped((p) => (p.includes(i) ? p : [...p, i]))
+  return (
+    <section className="balloons" aria-labelledby="balloons-title">
+      <h2 id="balloons-title" tabIndex={-1} className="headline balloons-title">
+        <span className="line">Pop the balloons</span>{' '}
+        <span className="name">
+          <span className="foil">for me</span> 🎈
+        </span>
+      </h2>
+      <div className="balloon-field">
+        {POP_BALLOONS.map((b, i) => {
+          const isPopped = popped.includes(i)
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`pop${isPopped ? ' is-popped' : ''}`}
+              style={{ left: `${b.x}%`, top: `${b.y}%`, animationDelay: reduced ? undefined : `${b.d}s` }}
+              onClick={() => pop(i)}
+              disabled={isPopped}
+              aria-label={isPopped ? 'Popped balloon' : 'Pop this balloon'}
+            >
+              <svg viewBox="0 0 60 140" aria-hidden="true">
+                <defs>
+                  <radialGradient id={`pb${i}`} cx="35%" cy="30%" r="75%">
+                    <stop offset="0" stopColor="#fff" stopOpacity=".9" />
+                    <stop offset=".25" stopColor={b.hi} />
+                    <stop offset="1" stopColor={b.base} />
+                  </radialGradient>
+                </defs>
+                <path d="M30 82 C24 98 36 110 29 138" stroke="#B76E79" strokeWidth="1" fill="none" />
+                <ellipse cx="30" cy="42" rx="26" ry="34" fill={`url(#pb${i})`} />
+                <path d="M30 75l-4.5 7h9z" fill={b.base} />
+              </svg>
+              <span className="pop-heart" aria-hidden="true">
+                💖
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="wish" role="status">
+        {left > 0 ? `${left} ${left === 1 ? 'balloon' : 'balloons'} left` : 'All popped! 🥳'}
+      </p>
+      {left === 0 && (
+        <button type="button" className="btn" onClick={onNext}>
+          Read my letter 💌
+        </button>
+      )}
+    </section>
+  )
+}
+
+export function Letter({ reduced, onNext }) {
   const ref = useRef(null)
   useReveal(ref, '[data-letter]', reduced)
   return (
@@ -184,7 +313,7 @@ export function Letter({ reduced }) {
         <div className="letter-seal" aria-hidden="true">
           F
         </div>
-        <h2 id="letter-title" className="headline paper-title">
+        <h2 id="letter-title" tabIndex={-1} className="headline paper-title">
           <span className="line">For you, my</span>{' '}
           <span className="name">
             <span className="foil">Farzeen</span>
@@ -196,12 +325,17 @@ export function Letter({ reduced }) {
           </p>
         ))}
       </article>
+      <div className="next-row">
+        <button type="button" className="btn" onClick={onNext}>
+          Continue 🖼️
+        </button>
+      </div>
     </section>
   )
 }
 
 // The painting, hung on a gallery wall. The lights come up once it scrolls into view.
-export function Gallery({ reduced }) {
+export function Gallery({ reduced, onNext }) {
   const ref = useRef(null)
   useReveal(ref, '[data-gallery]', reduced)
   return (
@@ -217,11 +351,14 @@ export function Gallery({ reduced }) {
           alt="A painting of a girl with long dark hair among red and pink roses, and a man in a black suit standing in a gallery, looking at it."
         />
       </figure>
+      <button type="button" className="btn gallery-next" onClick={onNext}>
+        Continue 💖
+      </button>
     </section>
   )
 }
 
-export function Finale({ reduced }) {
+export function Finale({ reduced, onReplay }) {
   const ref = useRef(null)
   useReveal(ref, '[data-finale]', reduced)
   return (
@@ -241,7 +378,7 @@ export function Finale({ reduced }) {
           />
           <path fill="#fff" opacity=".4" d="M38 42c6-12 20-18 32-13-13 1-23 8-27 18z" />
         </svg>
-        <h2 id="finale-title" className="finale-line">
+        <h2 id="finale-title" tabIndex={-1} className="finale-line">
           You are my favourite person in this entire world.
         </h2>
       </div>
@@ -271,6 +408,9 @@ export function Finale({ reduced }) {
           <span className="foil">My Princess!</span> 💖
         </span>
       </p>
+      <button type="button" className="btn-ghost" onClick={onReplay}>
+        Open it again 🔁
+      </button>
     </section>
   )
 }

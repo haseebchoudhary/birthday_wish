@@ -1,45 +1,51 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import HeartsCanvas from './components/HeartsCanvas.jsx'
 import Confetti from './components/Confetti.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
 import Film from './components/Film.jsx'
-import { Welcome, Celebration, Letter, Gallery, Finale } from './components/Sections.jsx'
-import { useReducedMotion, useSectionWheel } from './hooks.js'
-import { playMusic } from './music.js'
+import { Gate, Welcome, Celebration, Balloons, Letter, Gallery, Finale } from './components/Sections.jsx'
+import { useReducedMotion } from './hooks.js'
+import { SONG, playMusic } from './music.js'
+
+// The surprise is told one screen at a time, like a little story.
+const STEPS = ['gate', 'welcome', 'celebrate', 'balloons', 'letter', 'gallery', 'finale']
+const STORY = STEPS.slice(2) // the screens shown in the progress dots
 
 export default function App() {
   const reduced = useReducedMotion()
+  const [step, setStep] = useState(SONG ? 'gate' : 'welcome')
   const [opening, setOpening] = useState(false) // CSS envelope animation (fallback / reduced motion)
-  const [opened, setOpened] = useState(false)
   const [film, setFilm] = useState('idle') // idle | playing | leaving | done
-  const [confetti, setConfetti] = useState(false)
-  const headingRef = useRef(null)
+  const [confetti, setConfetti] = useState(0)
   const videoRef = useRef(null)
+  const stageRef = useRef(null)
   const revealed = useRef(false)
-  const endConfetti = useCallback(() => setConfetti(false), [])
-  useSectionWheel(opened, reduced)
+  const endConfetti = useCallback(() => setConfetti(0), [])
+  const burst = useCallback(() => !reduced && setConfetti((n) => n + 1), [reduced])
 
-  // Mount the birthday sections and bring the celebration into view.
+  const go = useCallback((next) => setStep(next), [])
+  const nextStep = useCallback(() => setStep((s) => STEPS[Math.min(STEPS.indexOf(s) + 1, STEPS.length - 1)]), [])
+
+  // Each new screen starts at the top, and its heading takes keyboard focus.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const h = stageRef.current?.querySelector('h1, h2')
+    h?.focus({ preventScroll: true })
+  }, [step])
+
+  // After the envelope opens: on to the celebration.
   const reveal = useCallback(
     (fromFilm) => {
       if (revealed.current) return
       revealed.current = true
-      setOpened(true)
-      requestAnimationFrame(() => {
-        const el = headingRef.current
-        if (el) {
-          const section = el.closest('section') ?? el
-          section.scrollIntoView({ behavior: fromFilm || reduced ? 'auto' : 'smooth', block: 'start' })
-          el.focus({ preventScroll: true })
-        }
-        if (fromFilm) {
-          setFilm('leaving')
-          setTimeout(() => setFilm('done'), 900)
-        }
-        if (!reduced) setTimeout(() => setConfetti(true), fromFilm ? 250 : 0)
-      })
+      setStep('celebrate')
+      if (fromFilm) {
+        setFilm('leaving')
+        setTimeout(() => setFilm('done'), 900)
+      }
+      setTimeout(burst, fromFilm ? 300 : 100)
     },
-    [reduced],
+    [burst],
   )
 
   const cssOpen = useCallback(() => {
@@ -54,8 +60,6 @@ export default function App() {
   }, [cssOpen])
 
   const open = () => {
-    // Her song starts with the surprise. It has to begin inside this tap for phones to allow it.
-    playMusic({ fadeIn: 2500 })
     const v = videoRef.current
     if (reduced || !v) return cssOpen()
     setFilm('playing')
@@ -68,24 +72,45 @@ export default function App() {
     }, 2500)
   }
 
+  const replay = () => {
+    revealed.current = false
+    setOpening(false)
+    setFilm('idle')
+    setStep('welcome')
+  }
+
+  const storyIndex = STORY.indexOf(step)
+
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
       {!reduced && <HeartsCanvas />}
-      <main id="main">
-        <Welcome opening={opening || film !== 'idle'} onOpen={open} />
-        {opened && (
-          <>
-            <Celebration headingRef={headingRef} />
-            <Letter reduced={reduced} />
-            <Gallery reduced={reduced} />
-            <Finale reduced={reduced} />
-          </>
-        )}
+      <main id="main" ref={stageRef}>
+        <div className="stage" key={step}>
+          {step === 'gate' && (
+            <Gate
+              onMusic={() => {
+                playMusic({ fadeIn: 2500 })
+                go('welcome')
+              }}
+              onQuiet={() => go('welcome')}
+            />
+          )}
+          {step === 'welcome' && <Welcome opening={opening || film !== 'idle'} onOpen={open} />}
+          {step === 'celebrate' && <Celebration onWish={burst} onNext={nextStep} />}
+          {step === 'balloons' && <Balloons reduced={reduced} onNext={nextStep} />}
+          {step === 'letter' && <Letter reduced={reduced} onNext={nextStep} />}
+          {step === 'gallery' && <Gallery reduced={reduced} onNext={nextStep} />}
+          {step === 'finale' && <Finale reduced={reduced} onReplay={replay} />}
+        </div>
       </main>
-      {!reduced && film !== 'done' && (
+      {storyIndex >= 0 && (
+        <ol className="progress" aria-label={`Part ${storyIndex + 1} of ${STORY.length}`}>
+          {STORY.map((s, i) => (
+            <li key={s} className={i < storyIndex ? 'done' : i === storyIndex ? 'now' : ''} />
+          ))}
+        </ol>
+      )}
+      {!reduced && film !== 'done' && (step === 'welcome' || film === 'leaving') && (
         <Film
           ref={videoRef}
           state={film}
@@ -94,8 +119,8 @@ export default function App() {
           onSkip={() => reveal(true)}
         />
       )}
-      {confetti && <Confetti onDone={endConfetti} />}
-      <MusicToggle />
+      {confetti > 0 && <Confetti key={confetti} onDone={endConfetti} />}
+      {step !== 'gate' && <MusicToggle />}
     </>
   )
 }
