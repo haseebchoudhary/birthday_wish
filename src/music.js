@@ -28,7 +28,7 @@ export function playMusic({ fadeIn = 0 } = {}) {
     a.volume = 0
     const start = performance.now()
     const step = (now) => {
-      const t = Math.min(1, (now - start) / fadeIn)
+      const t = Math.min(1, Math.max(0, (now - start) / fadeIn))
       a.volume = VOLUME * t
       if (t < 1 && !a.paused) requestAnimationFrame(step)
     }

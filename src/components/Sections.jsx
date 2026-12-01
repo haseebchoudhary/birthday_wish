@@ -3,34 +3,6 @@ import { letter } from '../letter.js'
 import { useReveal } from '../hooks.js'
 import painting from '../assets/painting.webp'
 
-// First screen: she chooses whether the story plays with her song.
-export function Gate({ onMusic, onQuiet }) {
-  return (
-    <section className="gate" aria-labelledby="gate-title">
-      <div className="gate-card">
-        <div className="gate-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28">
-            <path fill="currentColor" d="M9 18V6l10-2v12.2A3 3 0 1 1 17 13.5V7.2L11 8.4V18a3 3 0 1 1-2-2.8z" />
-          </svg>
-        </div>
-        <h1 id="gate-title" tabIndex={-1} className="headline gate-title">
-          <span className="line">A little surprise for</span>{' '}
-          <span className="name">
-            <span className="foil">Farzeen</span> 💖
-          </span>
-        </h1>
-        <p className="gate-text">It's sweeter with music. Turn your sound on?</p>
-        <button type="button" className="btn btn-block" onClick={onMusic}>
-          Start with music 🎵
-        </button>
-        <button type="button" className="btn-ghost btn-block" onClick={onQuiet}>
-          Start without sound
-        </button>
-      </div>
-    </section>
-  )
-}
-
 export function Welcome({ opening, onOpen }) {
   return (
     <section className="welcome" aria-labelledby="welcome-title">

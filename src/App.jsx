@@ -3,17 +3,17 @@ import HeartsCanvas from './components/HeartsCanvas.jsx'
 import Confetti from './components/Confetti.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
 import Film from './components/Film.jsx'
-import { Gate, Welcome, Celebration, Balloons, Letter, Gallery, Finale } from './components/Sections.jsx'
+import { Welcome, Celebration, Balloons, Letter, Gallery, Finale } from './components/Sections.jsx'
 import { useReducedMotion } from './hooks.js'
-import { SONG, playMusic } from './music.js'
+import { SONG, isMusicPlaying, playMusic } from './music.js'
 
 // The surprise is told one screen at a time, like a little story.
-const STEPS = ['gate', 'welcome', 'celebrate', 'balloons', 'letter', 'gallery', 'finale']
-const STORY = STEPS.slice(2) // the screens shown in the progress dots
+const STEPS = ['welcome', 'celebrate', 'balloons', 'letter', 'gallery', 'finale']
+const STORY = STEPS.slice(1) // the screens shown in the progress dots
 
 export default function App() {
   const reduced = useReducedMotion()
-  const [step, setStep] = useState(SONG ? 'gate' : 'welcome')
+  const [step, setStep] = useState('welcome')
   const [opening, setOpening] = useState(false) // CSS envelope animation (fallback / reduced motion)
   const [film, setFilm] = useState('idle') // idle | playing | leaving | done
   const [confetti, setConfetti] = useState(0)
@@ -23,8 +23,22 @@ export default function App() {
   const endConfetti = useCallback(() => setConfetti(0), [])
   const burst = useCallback(() => !reduced && setConfetti((n) => n + 1), [reduced])
 
-  const go = useCallback((next) => setStep(next), [])
   const nextStep = useCallback(() => setStep((s) => STEPS[Math.min(STEPS.indexOf(s) + 1, STEPS.length - 1)]), [])
+
+  // Her song always plays. Browsers only allow sound once she has touched the page,
+  // so try at once, and otherwise start it with her first tap or key press.
+  useEffect(() => {
+    if (!SONG) return
+    const events = ['pointerdown', 'keydown', 'touchend']
+    const stop = () => events.forEach((e) => window.removeEventListener(e, start, true))
+    const start = () => {
+      if (isMusicPlaying()) return stop()
+      playMusic({ fadeIn: 2500 }).then((ok) => ok && stop())
+    }
+    events.forEach((e) => window.addEventListener(e, start, true))
+    playMusic({ fadeIn: 2500 }).then((ok) => ok && stop())
+    return stop
+  }, [])
 
   // Each new screen starts at the top, and its heading takes keyboard focus.
   useEffect(() => {
@@ -86,15 +100,6 @@ export default function App() {
       {!reduced && <HeartsCanvas />}
       <main id="main" ref={stageRef}>
         <div className="stage" key={step}>
-          {step === 'gate' && (
-            <Gate
-              onMusic={() => {
-                playMusic({ fadeIn: 2500 })
-                go('welcome')
-              }}
-              onQuiet={() => go('welcome')}
-            />
-          )}
           {step === 'welcome' && <Welcome opening={opening || film !== 'idle'} onOpen={open} />}
           {step === 'celebrate' && <Celebration onWish={burst} onNext={nextStep} />}
           {step === 'balloons' && <Balloons reduced={reduced} onNext={nextStep} />}
@@ -120,7 +125,7 @@ export default function App() {
         />
       )}
       {confetti > 0 && <Confetti key={confetti} onDone={endConfetti} />}
-      {step !== 'gate' && <MusicToggle />}
+      <MusicToggle />
     </>
   )
 }
