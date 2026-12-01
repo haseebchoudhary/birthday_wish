@@ -26,6 +26,22 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* the page moves one full screen at a time; the long letter scrolls freely inside its section */
+  scroll-snap-type: y mandatory;
+}
+
+.welcome,
+.celebration,
+.letter-section,
+.gallery,
+.finale {
+  scroll-snap-align: start;
+}
+.welcome,
+.celebration,
+.gallery,
+.finale {
+  scroll-snap-stop: always;
 }
 
 body {

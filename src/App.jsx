@@ -4,7 +4,7 @@ import Confetti from './components/Confetti.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
 import Film from './components/Film.jsx'
 import { Welcome, Celebration, Letter, Gallery, Finale } from './components/Sections.jsx'
-import { useReducedMotion } from './hooks.js'
+import { useReducedMotion, useSectionWheel } from './hooks.js'
 import { playMusic } from './music.js'
 
 export default function App() {
@@ -17,6 +17,7 @@ export default function App() {
   const videoRef = useRef(null)
   const revealed = useRef(false)
   const endConfetti = useCallback(() => setConfetti(false), [])
+  useSectionWheel(opened, reduced)
 
   // Mount the birthday sections and bring the celebration into view.
   const reveal = useCallback(
@@ -27,7 +28,8 @@ export default function App() {
       requestAnimationFrame(() => {
         const el = headingRef.current
         if (el) {
-          el.scrollIntoView({ behavior: fromFilm || reduced ? 'auto' : 'smooth', block: 'center' })
+          const section = el.closest('section') ?? el
+          section.scrollIntoView({ behavior: fromFilm || reduced ? 'auto' : 'smooth', block: 'start' })
           el.focus({ preventScroll: true })
         }
         if (fromFilm) {
