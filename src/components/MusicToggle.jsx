@@ -41,7 +41,6 @@ export default function MusicToggle() {
         .then((YT) => {
           if (player.current || !mount.current) return
           player.current = new YT.Player(mount.current, {
-            host: 'https://www.youtube-nocookie.com',
             videoId: VIDEO_ID,
             width: '100%',
             height: '100%',

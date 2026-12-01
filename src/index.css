@@ -13,7 +13,7 @@
   --script: 'Ballet', 'Snell Roundhand', 'Segoe Script', cursive;
   --serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --silk: radial-gradient(ellipse at 50% 42%, #fff4f6 0%, #f9dde3 38%, #f0b9c6 78%, #e4a0b1 100%);
-  --foil: linear-gradient(100deg, #8e3f52 0%, #b76e79 30%, #e2a99c 48%, #b76e79 62%, #8e3f52 100%);
+  --foil: linear-gradient(100deg, #7a2d42 0%, #9d4e62 30%, #c98a86 48%, #9d4e62 62%, #7a2d42 100%);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
