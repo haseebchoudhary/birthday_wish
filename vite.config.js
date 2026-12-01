@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-// The production build is served from GitHub Pages at /birthday_wish/.
+// Vercel serves the site from the domain root; GitHub Pages serves it from /birthday_wish/.
 export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? '/birthday_wish/' : '/',
+  base: process.env.VERCEL ? '/' : command === 'build' || isPreview ? '/birthday_wish/' : '/',
   plugins: [react()],
 }))
